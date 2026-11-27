@@ -67,13 +67,15 @@ export interface Font {
   /**
    * Maps a single unicode code point to a Glyph object.
    * Does not perform any advanced substitutions (there is no context to do so).
+   * A variation selector may be supplied to look up a two-codepoint Unicode
+   * variation sequence.
    */
-  glyphForCodePoint(codePoint: number): Glyph;
+  glyphForCodePoint(codePoint: number, variationSelector?: number): Glyph;
 
   /**
    * Returns whether there is glyph in the font for the given unicode code point.
    */
-  hasGlyphForCodePoint(codePoint: number): boolean;
+  hasGlyphForCodePoint(codePoint: number, variationSelector?: number): boolean;
 
   /**
    * Returns an array of Glyph objects for the given string.

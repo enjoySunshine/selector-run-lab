@@ -17,6 +17,7 @@
     "build": "rolldown -c",
     "format": "prettier --write src test types",
     "format:check": "prettier --check src test types",
+    "preview": "npm run build && node preview/draw.mjs",
     "prepublish": "npm run clean && npm run trie:data && npm run trie:use && npm run trie:indic && npm run build",
     "trie:data": "node scripts/generate-data.js",
     "trie:use": "node scripts/gen-use.js",

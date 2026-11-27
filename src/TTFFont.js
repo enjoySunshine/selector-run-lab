@@ -316,19 +316,31 @@ export class TTFFont {
    * @param {number} codePoint
    * @return {boolean}
    */
-  hasGlyphForCodePoint(codePoint) {
-    return !!this._cmapProcessor.lookup(codePoint);
+  hasGlyphForCodePoint(codePoint, variationSelector = undefined) {
+    return !!this._cmapProcessor.lookup(codePoint, variationSelector);
   }
 
   /**
    * Maps a single unicode code point to a Glyph object.
    * Does not perform any advanced substitutions (there is no context to do so).
    *
+   * When `variationSelector` is given, the corresponding Unicode variation
+   * sequence is looked up in the cmap format 14 table.
+   *
    * @param {number} codePoint
+   * @param {number} [variationSelector]
    * @return {Glyph}
    */
-  glyphForCodePoint(codePoint) {
-    return this.getGlyph(this._cmapProcessor.lookup(codePoint), [codePoint]);
+  glyphForCodePoint(codePoint, variationSelector = undefined) {
+    let codePoints = [codePoint];
+    if (variationSelector != null) {
+      codePoints.push(variationSelector);
+    }
+
+    return this.getGlyph(
+      this._cmapProcessor.lookup(codePoint, variationSelector),
+      codePoints,
+    );
   }
 
   /**
@@ -374,9 +386,7 @@ export class TTFFont {
 
       if (state === 0 && nextState === 1) {
         // Variation selector following normal codepoint.
-        glyphs.push(
-          this.getGlyph(this._cmapProcessor.lookup(last, code), [last, code]),
-        );
+        glyphs.push(this.glyphForCodePoint(last, code));
       } else if (state === 0 && nextState === 0) {
         // Normal codepoint following normal codepoint.
         glyphs.push(this.glyphForCodePoint(last));
